@@ -1,4 +1,6 @@
 import { useState } from "react"
+import ControleBotao from "./componentes/ControleBotao"
+import { VisualizacaoBotao } from "./componentes/VisualizacaoBotao"
 const CHAVE_CONFIG = 'gerador-botoes'
 
 const configuracaoPadrao = {
@@ -10,17 +12,17 @@ const configuracaoPadrao = {
 function lerConfiguracoesDoBotao(){
   try{
     const configuracaoSalva = localStorage.getItem(CHAVE_CONFIG)
-    if(!configuracaoPadrao){
+    if(!configuracaoSalva){
       return configuracaoPadrao
     }
 
-    const configuracaoConvertidaParaStorage = JSON.parse(configuracaoSalva)
+    const configuracaoConvertidaParaStorage = JSON.parse(configuracaoSalva || '{}')
 
     return {
-      background: configuracaoConvertidaParaStorage.background || configuracaoPadrao.background,
-  fontSize: configuracaoConvertidaParaStorage.fontSize || configuracaoPadrao.fontSize,
-  borderRadius: configuracaoConvertidaParaStorage.borderRadius || configuracaoPadrao.borderRadius,
-  color: configuracaoConvertidaParaStorage.color || configuracaoPadrao.color
+      background: configuracaoConvertidaParaStorage?.background || configuracaoPadrao.background,
+      fontSize: configuracaoConvertidaParaStorage?.fontSize || configuracaoPadrao.fontSize,
+      borderRadius: configuracaoConvertidaParaStorage?.borderRadius || configuracaoPadrao.borderRadius,
+      color: configuracaoConvertidaParaStorage?.color || configuracaoPadrao.color
     }
 
   } catch (error) {
@@ -28,11 +30,12 @@ function lerConfiguracoesDoBotao(){
   }
 }
 export default function App () {
-  const [configuracaoInicial] = useState(lerConfiguracoesDoBotao)
+  const configuracaoInicial = lerConfiguracoesDoBotao()
   const [background, setBackground] = useState(configuracaoInicial.background)
-  const [color, setBackground] = useState(configuracaoInicial.color)
-  const [fontSize, setBackground] = useState(configuracaoInicial.fontSize)
-  const [borderRadius, setBackground] = useState(configuracaoInicial.borderRadius)
+  const [color, setColor] = useState(configuracaoInicial.color)
+  const [fontSize, setFontSize] = useState(configuracaoInicial.fontSize)
+  const [borderRadius, setBorderRadius] = useState(configuracaoInicial.borderRadius)
+
   const estiloDoBotao = {
     background,
     fontSize: fontSize+'px',
@@ -50,10 +53,26 @@ export default function App () {
   color: ${color};
   `
   return(
-    <>
+    <main className="app">
+
+    <section className="container-principal">
+      <h1>Gerador de Botoes</h1>
+      <div className="area-salvar-config">
+        <button type="button" className="botao-salvar-config">
+          Salvar Configuracoes
+        </button>
+      </div>
+
+      <div className="grid-conteudo">
+        <ControleBotao background={background} borderRadius={borderRadius} color={color} fontSize={fontSize} setBackground={setBackground} setBorderRadius={setBorderRadius} setColor={setColor} setFontSize={setFontSize}/>
+
+        <div className="lado-direito">
+          <VisualizacaoBotao estiloBotao={estiloDoBotao}/>
+        </div>
+      </div>
+    </section>
     
-    
-    </>
+    </main>
   )
 
 }
