@@ -1,6 +1,8 @@
 import { useState } from "react"
 import ControleBotao from "./componentes/ControleBotao"
 import { VisualizacaoBotao } from "./componentes/VisualizacaoBotao"
+import CssGerado from "./componentes/CssGerado"
+import Swal from "sweetalert2"
 const CHAVE_CONFIG = 'gerador-botoes'
 
 const configuracaoPadrao = {
@@ -46,19 +48,40 @@ export default function App () {
     fontWeight: 600,
     padding: '14px 28px'
   }
+
+  async function salvarConfiguracao(){
+    const configuracaoAtual = {
+      background,
+      fontSize,
+      borderRadius,
+      color
+    }
+
+    localStorage.setItem(CHAVE_CONFIG, JSON.stringify(configuracaoAtual))
+    await Swal.fire({
+      icon: 'success',
+      title: "Configuracao salva",
+      text: "As preferencias foram salvas",
+      timer: 1500,
+      showConfirmButton: false
+    })
+  }
+
   const cssTexto = `.meu-botao{
   background: ${background};
   font-size: ${fontSize}px;
   border-radius: ${borderRadius}px;
   color: ${color};
-  `
+  border: none;
+}
+`
   return(
     <main className="app">
 
     <section className="container-principal">
       <h1>Gerador de Botoes</h1>
       <div className="area-salvar-config">
-        <button type="button" className="botao-salvar-config">
+        <button onClick={salvarConfiguracao} type="button" className="botao-salvar-config">
           Salvar Configuracoes
         </button>
       </div>
@@ -68,6 +91,7 @@ export default function App () {
 
         <div className="lado-direito">
           <VisualizacaoBotao estiloBotao={estiloDoBotao}/>
+          <CssGerado cssGerado={cssTexto}/>
         </div>
       </div>
     </section>
